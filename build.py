@@ -6,7 +6,7 @@
 
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 SITE = "https://blog.jbreffle.workers.dev"
 OLD_SITE = "https://jbreffle.github.io"
@@ -112,7 +112,14 @@ def build(output: Path, feed: bytes) -> None:
 
 if __name__ == "__main__":
     source = SITE + "/feed.xml"
-    with urlopen(source, timeout=30) as response:
+    request = Request(
+        source,
+        headers={
+            "User-Agent": "jbreffle-feed-mirror/1.0 (+https://github.com/jbreffle/jbreffle.github.io)",
+            "Accept": "application/atom+xml, application/xml",
+        },
+    )
+    with urlopen(request, timeout=30) as response:
         data = response.read(5_000_001)
         if (
             response.geturl() != source
